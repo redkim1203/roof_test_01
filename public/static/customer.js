@@ -322,12 +322,8 @@ function renderCatGrid() {
         <div class="cat-image-container">
           <img src="${cat.main_image_url}" alt="${name}" class="cat-image">
           
-          <!-- Status badges -->
-          <div class="absolute top-2 right-2 space-y-1.5">
-            <div class="status-badge ${cat.is_at_work ? 'bg-green-500/95' : 'bg-gray-700/95'} text-white text-xs px-2.5 py-1 rounded-full shadow-lg">
-              <i class="fas fa-${cat.is_at_work ? 'check-circle' : 'times-circle'} mr-1"></i>
-              ${workStatus}
-            </div>
+          <!-- Snack badge only -->
+          <div class="absolute top-2 right-2">
             <div class="status-badge ${cat.snack_available ? 'bg-blue-500/95' : 'bg-red-500/95'} text-white text-xs px-2.5 py-1 rounded-full shadow-lg">
               <i class="fas fa-${cat.snack_available ? 'cookie' : 'ban'} mr-1"></i>
               ${snackStatus}
@@ -336,7 +332,12 @@ function renderCatGrid() {
         </div>
         
         <div class="p-3 sm:p-4 bg-gradient-to-b from-orange-50/30 to-white">
-          <h3 class="text-base sm:text-lg font-black text-gray-800 mb-1 truncate">${name}</h3>
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <h3 class="text-base sm:text-lg font-black text-gray-800 truncate flex-1">${name}</h3>
+            <span class="flex-shrink-0 ${cat.is_at_work ? 'text-green-500' : 'text-gray-400'}" title="${workStatus}">
+              <i class="fas fa-${cat.is_at_work ? 'check-circle' : 'times-circle'} text-lg sm:text-xl"></i>
+            </span>
+          </div>
           <p class="text-xs sm:text-sm text-gray-600 font-semibold truncate">
             <i class="fas fa-paw mr-1" style="color: #FF5A00;"></i>${cat.breed}
           </p>
