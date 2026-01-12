@@ -135,9 +135,17 @@ function renderApp() {
 
         <!-- Modal for cat detail -->
         <div id="cat-modal" class="hidden fixed inset-0 bg-black bg-opacity-60 z-50 flex items-center justify-center p-3 sm:p-4" onclick="closeModal(event)">
-          <div class="bg-white rounded-2xl sm:rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl" onclick="event.stopPropagation()">
+          <div class="bg-white rounded-2xl sm:rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl modal-content-scroll" onclick="event.stopPropagation()">
             <div id="modal-content"></div>
           </div>
+        </div>
+
+        <!-- Gallery Lightbox -->
+        <div id="gallery-lightbox" class="hidden" onclick="closeLightbox()">
+          <div class="lightbox-close">
+            <i class="fas fa-times"></i>
+          </div>
+          <img id="lightbox-image" src="" alt="Gallery">
         </div>
       </div>
     </div>
@@ -284,6 +292,81 @@ function renderApp() {
         width: 100%;
         height: 100%;
         object-fit: cover;
+      }
+
+      /* Custom scrollbar - auto hide */
+      .modal-content-scroll {
+        scrollbar-width: thin;
+        scrollbar-color: rgba(255, 90, 0, 0.3) transparent;
+      }
+
+      .modal-content-scroll::-webkit-scrollbar {
+        width: 8px;
+      }
+
+      .modal-content-scroll::-webkit-scrollbar-track {
+        background: transparent;
+      }
+
+      .modal-content-scroll::-webkit-scrollbar-thumb {
+        background-color: rgba(255, 90, 0, 0.3);
+        border-radius: 10px;
+        transition: background-color 0.3s;
+      }
+
+      .modal-content-scroll::-webkit-scrollbar-thumb:hover {
+        background-color: rgba(255, 90, 0, 0.6);
+      }
+
+      /* Hide scrollbar when not scrolling */
+      .modal-content-scroll:not(:hover)::-webkit-scrollbar-thumb {
+        background-color: transparent;
+      }
+
+      /* Gallery lightbox */
+      .gallery-lightbox {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.95);
+        z-index: 9999;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+      }
+
+      .gallery-lightbox img {
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+        border-radius: 8px;
+      }
+
+      .lightbox-close {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        width: 50px;
+        height: 50px;
+        background: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        font-size: 24px;
+        color: #333;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+      }
+
+      .lightbox-close:hover {
+        transform: scale(1.1);
+        background: #FF5A00;
+        color: white;
       }
     </style>
   `;
@@ -439,7 +522,7 @@ async function showCatDetail(catId) {
                 <div class="gallery-grid">
                   ${gallery.slice(0, 10).map(img => `
                     <div class="gallery-item">
-                      <img src="${img.image_url}" alt="Gallery" onclick="window.open('${img.image_url}', '_blank')">
+                      <img src="${img.image_url}" alt="Gallery" onclick="event.stopPropagation(); openLightbox('${img.image_url}')">
                     </div>
                   `).join('')}
                 </div>
@@ -466,6 +549,21 @@ function closeModal(event) {
   if (!event || event.target.id === 'cat-modal') {
     document.getElementById('cat-modal').classList.add('hidden');
   }
+}
+
+// Open lightbox
+function openLightbox(imageUrl) {
+  const lightbox = document.getElementById('gallery-lightbox');
+  const lightboxImage = document.getElementById('lightbox-image');
+  lightboxImage.src = imageUrl;
+  lightbox.classList.remove('hidden');
+  lightbox.classList.add('gallery-lightbox');
+}
+
+// Close lightbox
+function closeLightbox() {
+  const lightbox = document.getElementById('gallery-lightbox');
+  lightbox.classList.add('hidden');
 }
 
 // Toggle language
