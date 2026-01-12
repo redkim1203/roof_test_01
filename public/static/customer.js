@@ -41,21 +41,21 @@ async function loadCats(breed = 'ALL') {
 function renderApp() {
   const app = document.getElementById('app');
   app.innerHTML = `
-    <div class="min-h-screen">
+    <div class="min-h-screen bg-gradient-to-br from-amber-50 via-orange-50 to-amber-100">
       <!-- Header -->
-      <header class="bg-gradient-to-r from-amber-500 to-orange-500 text-white py-6 shadow-lg">
+      <header class="bg-gradient-to-r from-amber-600 via-orange-500 to-amber-600 text-white py-8 shadow-xl sticky top-0 z-40">
         <div class="container mx-auto px-4">
           <div class="flex justify-between items-center">
             <div>
-              <h1 class="text-4xl font-bold mb-2">
+              <h1 class="text-5xl font-black mb-2 tracking-tight">
                 <i class="fas fa-cat mr-3"></i>
                 ${currentLang === 'ko' ? '루프캣미' : 'Roof Cat Me'}
               </h1>
-              <p class="text-amber-100">
+              <p class="text-amber-100 text-lg font-medium">
                 ${currentLang === 'ko' ? '우리 고양이들을 만나보세요' : 'Meet Our Cats'}
               </p>
             </div>
-            <button onclick="toggleLang()" class="bg-white text-amber-600 px-6 py-2 rounded-full font-bold hover:bg-amber-50 transition">
+            <button onclick="toggleLang()" class="bg-white text-amber-600 px-8 py-3 rounded-2xl font-bold hover:bg-amber-50 transition shadow-lg hover:shadow-xl transform hover:scale-105">
               <i class="fas fa-globe mr-2"></i>
               ${currentLang === 'ko' ? 'ENG' : '한국어'}
             </button>
@@ -65,27 +65,27 @@ function renderApp() {
 
       <div class="container mx-auto px-4 py-8">
         <!-- Filter Tabs -->
-        <div class="flex flex-wrap gap-2 mb-8 justify-center">
+        <div class="flex flex-wrap gap-3 mb-10 justify-center">
           <button onclick="filterBreed('ALL')" 
-            class="filter-btn ${currentBreed === 'ALL' ? 'active' : ''} px-6 py-3 rounded-full font-bold transition shadow-md">
+            class="filter-btn ${currentBreed === 'ALL' ? 'active' : ''} px-8 py-3 rounded-2xl font-bold transition shadow-lg hover:shadow-xl transform hover:scale-105">
             ${currentLang === 'ko' ? '전체' : 'ALL'}
           </button>
           ${breeds.map(breed => `
             <button onclick="filterBreed('${breed}')" 
-              class="filter-btn ${currentBreed === breed ? 'active' : ''} px-6 py-3 rounded-full font-bold transition shadow-md">
+              class="filter-btn ${currentBreed === breed ? 'active' : ''} px-8 py-3 rounded-2xl font-bold transition shadow-lg hover:shadow-xl transform hover:scale-105">
               ${breed}
             </button>
           `).join('')}
         </div>
 
-        <!-- Cat Grid -->
-        <div id="cat-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
+        <!-- Cat Masonry Grid -->
+        <div id="cat-grid" class="masonry-grid">
           <!-- Cats will be rendered here -->
         </div>
 
         <!-- Modal for cat detail -->
-        <div id="cat-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4" onclick="closeModal(event)">
-          <div class="bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto" onclick="event.stopPropagation()">
+        <div id="cat-modal" class="hidden fixed inset-0 bg-black bg-opacity-60 z-50 flex items-center justify-center p-4" onclick="closeModal(event)">
+          <div class="bg-white rounded-3xl max-w-3xl w-full max-h-[90vh] overflow-y-auto shadow-2xl" onclick="event.stopPropagation()">
             <div id="modal-content"></div>
           </div>
         </div>
@@ -93,17 +93,124 @@ function renderApp() {
     </div>
 
     <style>
+      /* Filter buttons */
       .filter-btn {
         background: white;
-        color: #f59e0b;
-        border: 2px solid #f59e0b;
+        color: #d97706;
+        border: 3px solid #d97706;
       }
       .filter-btn:hover {
         background: #fef3c7;
       }
       .filter-btn.active {
-        background: #f59e0b;
+        background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
         color: white;
+        border-color: #d97706;
+      }
+
+      /* Masonry grid layout */
+      .masonry-grid {
+        column-count: 2;
+        column-gap: 1.5rem;
+      }
+      
+      @media (min-width: 768px) {
+        .masonry-grid {
+          column-count: 3;
+        }
+      }
+      
+      @media (min-width: 1024px) {
+        .masonry-grid {
+          column-count: 4;
+        }
+      }
+      
+      @media (min-width: 1280px) {
+        .masonry-grid {
+          column-count: 5;
+        }
+      }
+
+      .masonry-item {
+        break-inside: avoid;
+        margin-bottom: 1.5rem;
+        display: inline-block;
+        width: 100%;
+      }
+
+      /* Cat card styles */
+      .cat-card {
+        position: relative;
+        overflow: hidden;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        border: 3px solid transparent;
+      }
+      
+      .cat-card:hover {
+        transform: translateY(-8px) scale(1.02);
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        border-color: #f59e0b;
+      }
+
+      /* Random card heights */
+      .cat-card.size-small .cat-image { height: 200px; }
+      .cat-card.size-medium .cat-image { height: 280px; }
+      .cat-card.size-large .cat-image { height: 360px; }
+
+      .cat-image {
+        width: 100%;
+        object-fit: cover;
+      }
+
+      /* Status badges */
+      .status-badge {
+        backdrop-filter: blur(10px);
+        font-weight: 600;
+        letter-spacing: 0.025em;
+      }
+
+      /* Modal styles */
+      .modal-image-container {
+        width: 100%;
+        aspect-ratio: 1 / 1;
+        overflow: hidden;
+        background: #f3f4f6;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .modal-image-container img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      /* Gallery grid */
+      .gallery-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+        gap: 0.75rem;
+      }
+
+      .gallery-item {
+        aspect-ratio: 1 / 1;
+        overflow: hidden;
+        border-radius: 0.75rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+      }
+
+      .gallery-item:hover {
+        transform: scale(1.05);
+        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+      }
+
+      .gallery-item img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
       }
     </style>
   `;
@@ -111,7 +218,7 @@ function renderApp() {
   renderCatGrid();
 }
 
-// Render cat grid
+// Render cat grid with masonry layout
 function renderCatGrid() {
   const grid = document.getElementById('cat-grid');
   if (!grid) return;
@@ -126,7 +233,10 @@ function renderCatGrid() {
     return;
   }
 
-  grid.innerHTML = cats.map(cat => {
+  // Random size assignment for variety
+  const sizes = ['small', 'medium', 'large'];
+  
+  grid.innerHTML = cats.map((cat, index) => {
     const name = currentLang === 'ko' ? cat.name_ko : cat.name_en;
     const workStatus = cat.is_at_work ? 
       (currentLang === 'ko' ? '출근' : 'At Work') : 
@@ -135,29 +245,36 @@ function renderCatGrid() {
       (currentLang === 'ko' ? '간식 가능' : 'Snack OK') : 
       (currentLang === 'ko' ? '간식 불가' : 'No Snack');
     
+    // Assign size based on pattern for visual variety
+    const sizeIndex = index % 5;
+    const size = sizeIndex === 0 || sizeIndex === 3 ? 'large' : 
+                 sizeIndex === 1 || sizeIndex === 4 ? 'medium' : 'small';
+    
     return `
-      <div class="cat-card bg-white rounded-lg shadow-lg cursor-pointer overflow-hidden" onclick="showCatDetail(${cat.id})">
-        <div class="relative">
-          <img src="${cat.main_image_url}" alt="${name}" class="w-full h-48 object-cover">
-          
-          <!-- Status badges -->
-          <div class="absolute top-2 right-2 space-y-1">
-            <div class="status-badge ${cat.is_at_work ? 'bg-green-600' : 'bg-gray-600'} text-white text-xs px-2 py-1 rounded">
-              <i class="fas fa-${cat.is_at_work ? 'check-circle' : 'times-circle'} mr-1"></i>
-              ${workStatus}
-            </div>
-            <div class="status-badge ${cat.snack_available ? 'bg-blue-600' : 'bg-red-600'} text-white text-xs px-2 py-1 rounded">
-              <i class="fas fa-${cat.snack_available ? 'cookie' : 'ban'} mr-1"></i>
-              ${snackStatus}
+      <div class="masonry-item">
+        <div class="cat-card size-${size} bg-white rounded-2xl shadow-xl cursor-pointer overflow-hidden" onclick="showCatDetail(${cat.id})">
+          <div class="relative">
+            <img src="${cat.main_image_url}" alt="${name}" class="cat-image">
+            
+            <!-- Status badges -->
+            <div class="absolute top-3 right-3 space-y-2">
+              <div class="status-badge ${cat.is_at_work ? 'bg-green-500/90' : 'bg-gray-700/90'} text-white text-xs px-3 py-1.5 rounded-full shadow-lg">
+                <i class="fas fa-${cat.is_at_work ? 'check-circle' : 'times-circle'} mr-1"></i>
+                ${workStatus}
+              </div>
+              <div class="status-badge ${cat.snack_available ? 'bg-blue-500/90' : 'bg-red-500/90'} text-white text-xs px-3 py-1.5 rounded-full shadow-lg">
+                <i class="fas fa-${cat.snack_available ? 'cookie' : 'ban'} mr-1"></i>
+                ${snackStatus}
+              </div>
             </div>
           </div>
-        </div>
-        
-        <div class="p-4">
-          <h3 class="text-lg font-bold text-gray-800 mb-1">${name}</h3>
-          <p class="text-sm text-gray-600">
-            <i class="fas fa-paw mr-1"></i>${cat.breed}
-          </p>
+          
+          <div class="p-5 bg-gradient-to-br from-amber-50 to-orange-50">
+            <h3 class="text-xl font-black text-gray-800 mb-1">${name}</h3>
+            <p class="text-sm text-gray-600 font-semibold">
+              <i class="fas fa-paw mr-1 text-amber-500"></i>${cat.breed}
+            </p>
+          </div>
         </div>
       </div>
     `;
@@ -179,83 +296,94 @@ async function showCatDetail(catId) {
       const modalContent = document.getElementById('modal-content');
       modalContent.innerHTML = `
         <div class="relative">
-          <button onclick="closeModal()" class="absolute top-4 right-4 bg-white rounded-full w-10 h-10 flex items-center justify-center shadow-lg hover:bg-gray-100 z-10">
-            <i class="fas fa-times text-gray-600"></i>
+          <button onclick="closeModal()" class="absolute top-6 right-6 bg-white/95 backdrop-blur rounded-full w-12 h-12 flex items-center justify-center shadow-2xl hover:bg-white z-10 transition transform hover:scale-110">
+            <i class="fas fa-times text-gray-700 text-xl"></i>
           </button>
           
-          <img src="${cat.main_image_url}" alt="${name}" class="w-full h-64 object-cover">
+          <!-- Square main image -->
+          <div class="modal-image-container">
+            <img src="${cat.main_image_url}" alt="${name}">
+          </div>
           
-          <div class="p-6">
-            <div class="flex justify-between items-start mb-4">
+          <div class="p-8">
+            <div class="flex justify-between items-start mb-6">
               <div>
-                <h2 class="text-3xl font-bold text-gray-800 mb-2">${name}</h2>
-                <p class="text-gray-600">
-                  <i class="fas fa-paw mr-2"></i>${cat.breed}
+                <h2 class="text-4xl font-black text-gray-800 mb-3">${name}</h2>
+                <p class="text-gray-600 text-lg font-semibold">
+                  <i class="fas fa-paw mr-2 text-amber-500"></i>${cat.breed}
                 </p>
               </div>
-              ${cat.qr_code_url ? `<img src="${cat.qr_code_url}" class="w-20 h-20" alt="QR Code">` : ''}
+              ${cat.qr_code_url ? `<img src="${cat.qr_code_url}" class="w-24 h-24 rounded-xl shadow-lg" alt="QR Code">` : ''}
             </div>
 
             <!-- Status indicators -->
-            <div class="flex gap-2 mb-4">
-              <span class="px-3 py-1 rounded-full text-sm ${cat.is_at_work ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'}">
-                <i class="fas fa-${cat.is_at_work ? 'check-circle' : 'times-circle'} mr-1"></i>
+            <div class="flex gap-3 mb-6">
+              <span class="px-4 py-2 rounded-2xl text-sm font-bold shadow-md ${cat.is_at_work ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'}">
+                <i class="fas fa-${cat.is_at_work ? 'check-circle' : 'times-circle'} mr-2"></i>
                 ${cat.is_at_work ? (currentLang === 'ko' ? '출근' : 'At Work') : (currentLang === 'ko' ? '퇴근' : 'Off Work')}
               </span>
-              <span class="px-3 py-1 rounded-full text-sm ${cat.snack_available ? 'bg-blue-100 text-blue-800' : 'bg-red-100 text-red-800'}">
-                <i class="fas fa-${cat.snack_available ? 'cookie' : 'ban'} mr-1"></i>
+              <span class="px-4 py-2 rounded-2xl text-sm font-bold shadow-md ${cat.snack_available ? 'bg-blue-100 text-blue-800' : 'bg-red-100 text-red-800'}">
+                <i class="fas fa-${cat.snack_available ? 'cookie' : 'ban'} mr-2"></i>
                 ${cat.snack_available ? (currentLang === 'ko' ? '간식 가능' : 'Snack OK') : (currentLang === 'ko' ? '간식 불가' : 'No Snack')}
               </span>
             </div>
 
             <!-- Info Grid -->
-            <div class="grid grid-cols-2 gap-4 mb-4 bg-gray-50 p-4 rounded-lg">
+            <div class="grid grid-cols-3 gap-4 mb-6 bg-gradient-to-br from-amber-50 to-orange-50 p-6 rounded-2xl shadow-md">
               <div>
-                <p class="text-sm text-gray-600">${currentLang === 'ko' ? '생년월일' : 'Birth Date'}</p>
-                <p class="font-bold">${cat.birth_date || 'N/A'}</p>
+                <p class="text-sm text-gray-600 font-semibold mb-1">${currentLang === 'ko' ? '생년월일' : 'Birth Date'}</p>
+                <p class="font-black text-gray-800">${cat.birth_date || 'N/A'}</p>
               </div>
               <div>
-                <p class="text-sm text-gray-600">${currentLang === 'ko' ? '나이' : 'Age'}</p>
-                <p class="font-bold">${cat.age} ${currentLang === 'ko' ? '살' : 'years'}</p>
+                <p class="text-sm text-gray-600 font-semibold mb-1">${currentLang === 'ko' ? '나이' : 'Age'}</p>
+                <p class="font-black text-gray-800">${cat.age} ${currentLang === 'ko' ? '살' : 'years'}</p>
               </div>
               <div>
-                <p class="text-sm text-gray-600">${currentLang === 'ko' ? '성별' : 'Gender'}</p>
-                <p class="font-bold">${cat.gender}</p>
+                <p class="text-sm text-gray-600 font-semibold mb-1">${currentLang === 'ko' ? '성별' : 'Gender'}</p>
+                <p class="font-black text-gray-800">${cat.gender}</p>
               </div>
             </div>
 
             <!-- Personality -->
-            <div class="mb-4">
-              <h3 class="font-bold text-gray-800 mb-2">
+            <div class="mb-6 bg-pink-50 p-5 rounded-2xl border-2 border-pink-200">
+              <h3 class="font-black text-gray-800 mb-3 text-lg">
                 <i class="fas fa-heart mr-2 text-pink-500"></i>
                 ${currentLang === 'ko' ? '성격' : 'Personality'}
               </h3>
-              <p class="text-gray-700">${personality || 'N/A'}</p>
+              <p class="text-gray-700 leading-relaxed">${personality || 'N/A'}</p>
             </div>
 
             <!-- Special Notes -->
-            <div class="mb-6">
-              <h3 class="font-bold text-gray-800 mb-2">
+            <div class="mb-8 bg-yellow-50 p-5 rounded-2xl border-2 border-yellow-200">
+              <h3 class="font-black text-gray-800 mb-3 text-lg">
                 <i class="fas fa-star mr-2 text-yellow-500"></i>
                 ${currentLang === 'ko' ? '특이사항' : 'Special Notes'}
               </h3>
-              <p class="text-gray-700">${specialNotes || 'N/A'}</p>
+              <p class="text-gray-700 leading-relaxed">${specialNotes || 'N/A'}</p>
             </div>
 
             <!-- Gallery -->
             ${gallery.length > 0 ? `
               <div>
-                <h3 class="font-bold text-gray-800 mb-3">
+                <h3 class="font-black text-gray-800 mb-4 text-xl">
                   <i class="fas fa-images mr-2 text-purple-500"></i>
                   ${currentLang === 'ko' ? '갤러리' : 'Gallery'}
+                  <span class="text-sm font-normal text-gray-500 ml-2">(${gallery.length}/10)</span>
                 </h3>
-                <div class="grid grid-cols-4 gap-2">
-                  ${gallery.map(img => `
-                    <img src="${img.image_url}" alt="Gallery" class="w-full h-24 object-cover rounded hover:opacity-75 cursor-pointer" onclick="window.open('${img.image_url}', '_blank')">
+                <div class="gallery-grid">
+                  ${gallery.slice(0, 10).map(img => `
+                    <div class="gallery-item">
+                      <img src="${img.image_url}" alt="Gallery" onclick="window.open('${img.image_url}', '_blank')">
+                    </div>
                   `).join('')}
                 </div>
               </div>
-            ` : ''}
+            ` : `
+              <div class="text-center py-8 text-gray-400">
+                <i class="fas fa-images text-5xl mb-3"></i>
+                <p>${currentLang === 'ko' ? '갤러리 이미지가 없습니다' : 'No gallery images'}</p>
+              </div>
+            `}
           </div>
         </div>
       `;
