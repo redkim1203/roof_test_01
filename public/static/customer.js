@@ -141,11 +141,11 @@ function renderApp() {
         </div>
 
         <!-- Gallery Lightbox -->
-        <div id="gallery-lightbox" class="hidden" onclick="closeLightbox()">
-          <div class="lightbox-close">
+        <div id="gallery-lightbox" class="hidden" onclick="closeLightbox(event)">
+          <div class="lightbox-close" onclick="event.stopPropagation(); closeLightbox()">
             <i class="fas fa-times"></i>
           </div>
-          <img id="lightbox-image" src="" alt="Gallery">
+          <img id="lightbox-image" src="" alt="Gallery" onclick="event.stopPropagation()">
         </div>
       </div>
     </div>
@@ -561,9 +561,16 @@ function openLightbox(imageUrl) {
 }
 
 // Close lightbox
-function closeLightbox() {
+function closeLightbox(event) {
+  // Stop event propagation if event exists
+  if (event) {
+    event.stopPropagation();
+  }
   const lightbox = document.getElementById('gallery-lightbox');
-  lightbox.classList.add('hidden');
+  if (lightbox) {
+    lightbox.classList.add('hidden');
+    lightbox.classList.remove('gallery-lightbox');
+  }
 }
 
 // Toggle language
